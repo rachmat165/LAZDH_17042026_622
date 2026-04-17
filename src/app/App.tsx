@@ -1,507 +1,350 @@
-import React, { useState } from 'react';
-import { Search, Heart, Wallet, BookOpen, Home, Bell, User, Info, CheckCircle, ShieldCheck, ChevronRight, Menu, MapPin, Share2 } from 'lucide-react';
-import { ImageWithFallback } from './components/figma/ImageWithFallback';
+import { ArrowRight, CheckCircle2, HeartHandshake, Instagram, Leaf, Mail, MapPin, Menu, Phone, PlayCircle, ShieldCheck, Sparkles, Star, Users } from 'lucide-react';
 
-// --- DATA ---
-const categories = [
-  { id: 'zakat', name: 'Zakat', icon: Wallet, color: 'text-blue-600', bg: 'bg-blue-50' },
-  { id: 'infaq', name: 'Infaq', icon: Heart, color: 'text-emerald-500', bg: 'bg-emerald-50' },
-  { id: 'sedekah', name: 'Sedekah', icon: Home, color: 'text-amber-500', bg: 'bg-amber-50' },
-  { id: 'wakaf', name: 'Wakaf', icon: BookOpen, color: 'text-purple-600', bg: 'bg-purple-50' },
+const navItems = [
+  { label: 'Beranda', href: '#beranda' },
+  { label: 'Program', href: '#program' },
+  { label: 'Layanan', href: '#layanan' },
+  { label: 'Berita', href: '#berita' },
+  { label: 'Donasi', href: '#donasi' },
 ];
 
-const campaigns = [
+const featuredPrograms = [
   {
-    id: 1,
-    title: 'Bantu Pembangunan Masjid Pelosok Desa',
-    image: 'https://images.unsplash.com/photo-1759167630469-da2f0be2ca9a?w=600&q=80',
-    target: 500000000,
-    raised: 350000000,
-    donators: 1245,
-    daysLeft: 12,
-    org: 'LAZ Darul Hikam'
+    title: 'Pendidikan Berkah',
+    description: 'Mendukung beasiswa, fasilitas belajar, dan peningkatan kualitas pendidikan anak yatim dan dhuafa.',
+    icon: Users,
   },
   {
-    id: 2,
-    title: 'Sedekah Makanan Bergizi untuk Dhuafa',
-    image: 'https://images.unsplash.com/photo-1714194822208-af85b88ffb80?w=600&q=80',
-    target: 100000000,
-    raised: 45000000,
-    donators: 890,
-    daysLeft: 5,
-    org: 'LAZ Darul Hikam'
+    title: 'Kesehatan Umat',
+    description: 'Membantu layanan kesehatan, ambulans, dan bantuan bagi keluarga yang membutuhkan.',
+    icon: HeartHandshake,
   },
   {
-    id: 3,
-    title: 'Beasiswa Anak Yatim & Dhuafa Berprestasi',
-    image: 'https://images.unsplash.com/photo-1643216755260-cb0bc30473c8?w=600&q=80',
-    target: 250000000,
-    raised: 200000000,
-    donators: 3120,
-    daysLeft: 20,
-    org: 'LAZ Darul Hikam'
-  }
+    title: 'Kemandirian Ekonomi',
+    description: 'Mendorong pemberdayaan melalui modal usaha, pelatihan, dan pendampingan berkelanjutan.',
+    icon: Leaf,
+  },
 ];
 
-const quickNominals = [10000, 25000, 50000, 100000, 500000];
+const impactStats = [
+  { value: '1.250+', label: 'Penerima manfaat' },
+  { value: '48', label: 'Program aktif' },
+  { value: '12', label: 'Wilayah layanan' },
+  { value: 'Rp 8,4M', label: 'Dana tersalurkan' },
+];
 
-// --- HELPER COMPONENTS ---
-const ProgressBar = ({ current, max }: { current: number; max: number }) => {
-  const percentage = Math.min(100, Math.round((current / max) * 100));
+const stories = [
+  {
+    title: 'Raih harapan lewat beasiswa',
+    excerpt: 'Bantuan pendidikan membuka kesempatan belajar bagi anak-anak dari keluarga prasejahtera.',
+  },
+  {
+    title: 'Layanan kesehatan untuk semua',
+    excerpt: 'Kolaborasi donatur dan relawan menghadirkan akses layanan kesehatan yang lebih dekat.',
+  },
+  {
+    title: 'Pemberdayaan yang berkelanjutan',
+    excerpt: 'Program ekonomi mendorong keluarga agar mandiri dan bertumbuh bersama komunitas.',
+  },
+];
+
+function App() {
   return (
-    <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
-      <div 
-        className="h-full bg-blue-500 rounded-full transition-all duration-500 ease-in-out" 
-        style={{ width: `${percentage}%` }}
-      />
-    </div>
-  );
-};
-
-const formatCurrency = (val: number) => {
-  return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', minimumFractionDigits: 0 }).format(val);
-};
-
-export default function App() {
-  const [selectedNominal, setSelectedNominal] = useState<number | null>(null);
-
-  return (
-    <div className="min-h-screen bg-slate-50 font-sans text-slate-800 flex flex-col items-center w-full">
-      
-      {/* HEADER */}
-      <header className="sticky top-0 z-50 w-full bg-white shadow-sm flex justify-center border-b border-slate-100">
-        <div className="w-full max-w-[1440px] px-4 md:px-8 h-16 md:h-20 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2 md:gap-4 flex-shrink-0">
-            {/* Mobile menu icon */}
-            <button className="md:hidden p-2 text-slate-600 hover:bg-slate-50 rounded-lg">
-              <Menu size={24} />
-            </button>
-            
-            {/* Logo */}
-            <div className="flex items-center gap-2 cursor-pointer">
-              <div className="w-8 h-8 md:w-10 md:h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center text-white font-bold text-lg md:text-xl shadow-sm">
-                DH
-              </div>
-              <div className="hidden md:block">
-                <h1 className="font-bold text-lg leading-tight text-blue-900">LAZ Darul Hikam</h1>
-                <p className="text-xs text-slate-500 font-medium tracking-wide">Amanah & Profesional</p>
-              </div>
+    <div className="min-h-screen bg-[#f7f6f1] text-[#17324d]">
+      <header className="sticky top-0 z-50 border-b border-black/5 bg-white/90 backdrop-blur">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
+          <a href="#beranda" className="flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[#0f766e] text-white shadow-lg shadow-emerald-900/20">
+              <Sparkles className="h-5 w-5" />
             </div>
-          </div>
-
-          {/* Search Bar - Desktop */}
-          <div className="hidden md:flex flex-1 max-w-2xl px-8">
-            <div className="relative w-full">
-              <input 
-                type="text" 
-                placeholder="Cari program donasi, zakat, atau waqaf..." 
-                className="w-full h-12 pl-12 pr-4 bg-slate-100/80 border-transparent focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 rounded-2xl text-slate-700 outline-none transition-all placeholder:text-slate-400"
-              />
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={20} />
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-[0.22em] text-[#0f766e]">LAZ Darul Hikam</p>
+              <p className="text-xs text-slate-500">Lembaga Amil Zakat</p>
             </div>
+          </a>
+
+          <nav className="hidden items-center gap-8 lg:flex">
+            {navItems.map((item) => (
+              <a key={item.label} href={item.href} className="text-sm font-medium text-slate-600 transition hover:text-[#0f766e]">
+                {item.label}
+              </a>
+            ))}
+          </nav>
+
+          <div className="hidden items-center gap-3 lg:flex">
+            <a href="#donasi" className="inline-flex items-center gap-2 rounded-full bg-[#0f766e] px-5 py-2.5 text-sm font-semibold text-white shadow-lg shadow-emerald-900/20 transition hover:bg-[#0b5d56]">
+              Donasi Sekarang
+              <ArrowRight className="h-4 w-4" />
+            </a>
           </div>
 
-          {/* Right Actions */}
-          <div className="flex items-center gap-1 md:gap-3 flex-shrink-0">
-            {/* Mobile Search Icon */}
-            <button className="md:hidden p-2 text-slate-600 hover:bg-slate-50 rounded-lg">
-              <Search size={24} />
-            </button>
-            <button className="hidden sm:flex items-center justify-center w-10 h-10 text-slate-600 hover:bg-slate-50 rounded-full transition-colors relative">
-              <Bell size={20} />
-              <span className="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full"></span>
-            </button>
-            <div className="h-6 w-px bg-slate-200 hidden md:block mx-1"></div>
-            <button className="text-sm font-medium text-slate-700 hover:text-blue-600 px-3 py-2 hidden md:block">Masuk</button>
-            <button className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2.5 rounded-xl font-semibold text-sm transition-colors shadow-sm shadow-blue-600/20">
-              Daftar
-            </button>
-          </div>
+          <button type="button" className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-700 shadow-sm lg:hidden" aria-label="Buka menu">
+            <Menu className="h-5 w-5" />
+          </button>
         </div>
       </header>
 
-      {/* MAIN CONTENT CONTAINER */}
-      <main className="w-full max-w-[1440px] px-4 md:px-8 py-6 md:py-10 flex flex-col gap-8 md:gap-12">
-        
-        {/* HERO BANNER SECTION */}
-        <section className="relative w-full rounded-2xl md:rounded-3xl overflow-hidden shadow-sm bg-white">
-          <div className="flex flex-col md:flex-row h-full">
-            <div className="w-full md:w-1/2 p-6 md:p-12 lg:p-16 flex flex-col justify-center bg-blue-50">
-              <div className="inline-flex items-center gap-2 bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full text-xs font-bold mb-4 md:mb-6 w-max">
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                </span>
-                Ramadhan Penuh Berkah
+      <main>
+        <section id="beranda" className="relative overflow-hidden">
+          <div className="absolute inset-0">
+            <div className="absolute -left-24 top-12 h-72 w-72 rounded-full bg-emerald-200/60 blur-3xl" />
+            <div className="absolute right-0 top-24 h-80 w-80 rounded-full bg-amber-100/80 blur-3xl" />
+            <div className="absolute bottom-0 left-1/3 h-64 w-64 rounded-full bg-sky-100/70 blur-3xl" />
+          </div>
+
+          <div className="relative mx-auto grid max-w-7xl gap-12 px-4 py-16 sm:px-6 lg:grid-cols-[1.15fr_0.85fr] lg:px-8 lg:py-24">
+            <div className="flex flex-col justify-center">
+              <div className="mb-6 inline-flex w-fit items-center gap-2 rounded-full border border-emerald-200 bg-white px-4 py-2 text-sm font-medium text-[#0f766e] shadow-sm">
+                <Star className="h-4 w-4 fill-current" />
+                Tebar manfaat, kuatkan umat
               </div>
-              <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-slate-900 leading-tight mb-4">
-                Tunaikan Zakat,<br/>Bersihkan Harta,<br/><span className="text-blue-600">Bahagiakan Sesama</span>
-              </h2>
-              <p className="text-slate-600 text-base md:text-lg mb-8 max-w-lg leading-relaxed">
-                Mari salurkan zakat, infaq, dan sedekah Anda melalui lembaga resmi yang amanah untuk membantu mereka yang membutuhkan.
+
+              <h1 className="max-w-3xl text-4xl font-bold leading-tight text-[#17324d] sm:text-5xl lg:text-6xl">
+                Bersama menyalurkan zakat, infak, dan sedekah untuk Indonesia yang lebih berdaya.
+              </h1>
+
+              <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-600">
+                LAZ Darul Hikam hadir sebagai mitra kebaikan untuk menghimpun dan menyalurkan amanah donatur kepada program pendidikan, kesehatan, ekonomi, dan dakwah.
               </p>
-              <div className="flex flex-wrap gap-4">
-                <button className="bg-blue-600 hover:bg-blue-700 text-white px-8 h-12 rounded-xl font-bold text-base transition-all shadow-lg shadow-blue-600/30 flex items-center gap-2">
-                  Donasi Sekarang <ChevronRight size={18} />
-                </button>
-                <button className="bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 px-6 h-12 rounded-xl font-semibold text-base transition-all">
-                  Hitung Zakat
-                </button>
+
+              <div className="mt-8 flex flex-col gap-4 sm:flex-row">
+                <a href="#donasi" className="inline-flex items-center justify-center gap-2 rounded-full bg-[#0f766e] px-6 py-3.5 text-sm font-semibold text-white shadow-lg shadow-emerald-900/20 transition hover:bg-[#0b5d56]">
+                  Tunaikan Donasi
+                  <ArrowRight className="h-4 w-4" />
+                </a>
+                <a href="#program" className="inline-flex items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-6 py-3.5 text-sm font-semibold text-slate-700 transition hover:border-[#0f766e] hover:text-[#0f766e]">
+                  Lihat Program
+                  <PlayCircle className="h-4 w-4" />
+                </a>
               </div>
-            </div>
-            <div className="w-full md:w-1/2 h-64 md:h-auto relative">
-              <ImageWithFallback 
-                src="https://images.unsplash.com/photo-1643019949853-cb9d2f5866cf?w=1000&q=80"
-                alt="Happy child in village"
-                className="w-full h-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent md:hidden"></div>
-            </div>
-          </div>
-        </section>
 
-        {/* CATEGORIES */}
-        <section>
-          <div className="flex items-center justify-between mb-4">
-            <h3 className="font-bold text-lg md:text-xl text-slate-800">Pilih Kategori Donasi</h3>
-          </div>
-          <div className="grid grid-cols-4 gap-3 md:gap-6">
-            {categories.map((cat) => (
-              <button key={cat.id} className="group flex flex-col items-center gap-3">
-                <div className={`w-14 h-14 md:w-20 md:h-20 ${cat.bg} rounded-2xl md:rounded-[1.25rem] flex items-center justify-center transition-all duration-300 group-hover:scale-105 group-hover:shadow-md`}>
-                  <cat.icon className={`${cat.color} w-6 h-6 md:w-8 md:h-8`} strokeWidth={2.5} />
-                </div>
-                <span className="font-medium text-sm md:text-base text-slate-700 group-hover:text-blue-600 transition-colors">
-                  {cat.name}
-                </span>
-              </button>
-            ))}
-          </div>
-        </section>
-
-        {/* QUICK DONATE WIDGET */}
-        <section className="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-slate-100">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div className="md:w-1/3">
-              <h3 className="font-bold text-xl text-slate-800 mb-2">Donasi Cepat</h3>
-              <p className="text-slate-500 text-sm leading-relaxed">Salurkan kebaikan Anda kapan saja. Kami akan menyalurkannya ke program yang paling membutuhkan saat ini.</p>
-            </div>
-            <div className="md:w-2/3 flex flex-col gap-4">
-              <div className="flex flex-wrap gap-2 md:gap-3">
-                {quickNominals.map((nom) => (
-                  <button 
-                    key={nom}
-                    onClick={() => setSelectedNominal(nom)}
-                    className={`flex-1 min-w-[100px] h-12 rounded-xl border font-semibold text-sm transition-all
-                      ${selectedNominal === nom 
-                        ? 'bg-blue-50 border-blue-500 text-blue-700 ring-2 ring-blue-500/20' 
-                        : 'bg-white border-slate-200 text-slate-600 hover:border-blue-300 hover:bg-slate-50'
-                      }`}
-                  >
-                    Rp {nom.toLocaleString('id-ID')}
-                  </button>
+              <div className="mt-10 grid grid-cols-2 gap-4 sm:grid-cols-4">
+                {impactStats.map((stat) => (
+                  <div key={stat.label} className="rounded-3xl border border-white/70 bg-white/80 p-4 shadow-sm backdrop-blur">
+                    <p className="text-2xl font-bold text-[#17324d]">{stat.value}</p>
+                    <p className="mt-1 text-sm text-slate-500">{stat.label}</p>
+                  </div>
                 ))}
               </div>
-              <div className="flex gap-3">
-                <div className="relative flex-1">
-                  <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-semibold">Rp</span>
-                  <input 
-                    type="number" 
-                    placeholder="Nominal lainnya" 
-                    className="w-full h-14 pl-12 pr-4 bg-slate-50 border border-slate-200 focus:bg-white focus:border-blue-500 focus:ring-4 focus:ring-blue-500/10 rounded-xl text-slate-800 font-semibold outline-none transition-all placeholder:font-normal placeholder:text-slate-400"
-                    value={selectedNominal || ''}
-                    onChange={(e) => setSelectedNominal(Number(e.target.value))}
-                  />
-                </div>
-                <button className="bg-blue-600 hover:bg-blue-700 text-white px-6 h-14 rounded-xl font-bold text-base transition-all shadow-md shadow-blue-600/20 whitespace-nowrap">
-                  Donasi
-                </button>
-              </div>
             </div>
-          </div>
-        </section>
 
-        {/* URGENT CAMPAIGNS */}
-        <section>
-          <div className="flex items-end justify-between mb-6">
-            <div>
-              <h3 className="font-bold text-xl md:text-2xl text-slate-800 mb-1">Bantu Mereka Sekarang</h3>
-              <p className="text-slate-500 text-sm">Program donasi mendesak yang butuh uluran tangan Anda.</p>
-            </div>
-            <button className="hidden md:flex items-center gap-1 text-blue-600 font-semibold text-sm hover:underline">
-              Lihat Semua <ChevronRight size={16} />
-            </button>
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {campaigns.map((camp) => (
-              <div key={camp.id} className="bg-white rounded-2xl md:rounded-[1.25rem] overflow-hidden shadow-sm border border-slate-100 hover:shadow-md transition-shadow group flex flex-col">
-                {/* Card Image */}
-                <div className="relative h-48 md:h-52 overflow-hidden bg-slate-100">
-                  <ImageWithFallback 
-                    src={camp.image} 
-                    alt={camp.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <div className="absolute top-3 left-3 bg-white/90 backdrop-blur text-xs font-bold text-slate-700 px-2.5 py-1 rounded-lg flex items-center gap-1">
-                    <MapPin size={12} className="text-emerald-500" /> Pelosok
-                  </div>
-                </div>
-                
-                {/* Card Content */}
-                <div className="p-4 md:p-5 flex flex-col flex-1">
-                  <div className="text-xs font-medium text-slate-500 mb-2 flex items-center gap-1.5">
-                    <ShieldCheck size={14} className="text-blue-500" /> Oleh {camp.org}
-                  </div>
-                  <h4 className="font-bold text-base md:text-lg text-slate-800 leading-snug mb-4 line-clamp-2 group-hover:text-blue-600 transition-colors">
-                    {camp.title}
-                  </h4>
-                  
-                  <div className="mt-auto">
-                    <ProgressBar current={camp.raised} max={camp.target} />
-                    <div className="flex justify-between items-end mt-3 mb-1">
-                      <div>
-                        <div className="text-xs text-slate-500 mb-0.5">Terkumpul</div>
-                        <div className="font-bold text-blue-600 text-sm md:text-base">{formatCurrency(camp.raised)}</div>
-                      </div>
-                      <div className="text-right">
-                        <div className="text-xs text-slate-500 mb-0.5">Sisa Waktu</div>
-                        <div className="font-bold text-slate-700 text-sm">{camp.daysLeft} Hari</div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-          <button className="md:hidden w-full mt-4 bg-white border border-slate-200 text-slate-700 py-3 rounded-xl font-semibold text-sm">
-            Lihat Semua Program
-          </button>
-        </section>
-
-        {/* LATEST NEWS / BERITA */}
-        <section className="bg-white p-6 md:p-8 rounded-3xl shadow-sm border border-slate-100">
-          <div className="flex items-end justify-between mb-6">
-            <div>
-              <h3 className="font-bold text-xl md:text-2xl text-slate-800 mb-1">Berita & Inspirasi</h3>
-              <p className="text-slate-500 text-sm">Kabar terbaru seputar program kebaikan kita.</p>
-            </div>
-            <button className="hidden md:flex items-center gap-1 text-blue-600 font-semibold text-sm hover:underline">
-              Lihat Semua <ChevronRight size={16} />
-            </button>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[
-              { id: 1, title: 'Menyambut Ramadhan dengan Hati yang Bersih', date: '15 Apr 2026', tag: 'Inspirasi' },
-              { id: 2, title: 'Peresmian Masjid Al-Ikhlas di Pelosok Banten', date: '10 Apr 2026', tag: 'Kabar Program' },
-              { id: 3, title: 'Keutamaan Sedekah Subuh di Bulan Mulia', date: '05 Apr 2026', tag: 'Edukasi Ziswaf' }
-            ].map((news) => (
-              <div key={news.id} className="group cursor-pointer flex flex-col gap-3">
-                <div className="w-full h-40 bg-slate-100 rounded-2xl overflow-hidden relative">
-                  <div className="absolute inset-0 bg-gradient-to-tr from-blue-100 to-blue-50/20 group-hover:scale-105 transition-transform duration-500"></div>
-                  <div className="absolute top-3 left-3 bg-white text-blue-600 font-bold text-[10px] uppercase px-2 py-1 rounded-md shadow-sm">
-                    {news.tag}
-                  </div>
-                </div>
-                <div>
-                  <h4 className="font-bold text-slate-800 group-hover:text-blue-600 transition-colors line-clamp-2">{news.title}</h4>
-                  <p className="text-xs text-slate-500 mt-2">{news.date}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-          <button className="md:hidden w-full mt-6 bg-white border border-slate-200 text-slate-700 py-3 rounded-xl font-semibold text-sm">
-            Lihat Semua Berita
-          </button>
-        </section>
-
-        {/* TRUST & TRANSPARENCY SECTION */}
-        <section className="bg-gradient-to-br from-blue-900 to-blue-950 rounded-3xl p-6 md:p-12 text-white relative overflow-hidden shadow-lg">
-          {/* Decorative shapes */}
-          <div className="absolute -top-24 -right-24 w-64 h-64 bg-blue-500/20 rounded-full blur-3xl pointer-events-none"></div>
-          <div className="absolute -bottom-24 -left-24 w-64 h-64 bg-emerald-500/20 rounded-full blur-3xl pointer-events-none"></div>
-          
-          <div className="relative z-10 flex flex-col lg:flex-row gap-10 items-center">
-            <div className="lg:w-1/2">
-              <div className="inline-flex items-center gap-2 bg-blue-800/50 backdrop-blur px-3 py-1.5 rounded-full text-xs font-semibold text-blue-200 mb-4 border border-blue-700/50">
-                <CheckCircle size={14} className="text-emerald-400" /> Lembaga Amil Zakat Resmi Kemenag
-              </div>
-              <h3 className="text-2xl md:text-3xl font-bold mb-4 leading-tight">Kepercayaan Anda Adalah Amanah Terbesar Kami</h3>
-              <p className="text-blue-100 text-sm md:text-base leading-relaxed mb-8 opacity-90">
-                Setiap rupiah yang Anda donasikan dikelola secara profesional, transparan, dan diaudit secara berkala oleh akuntan publik serta lembaga terkait.
-              </p>
-              
-              <div className="grid grid-cols-2 gap-4 md:gap-6">
-                <div>
-                  <div className="text-3xl md:text-4xl font-bold text-emerald-400 mb-1">1.2M+</div>
-                  <div className="text-sm text-blue-200">Penerima Manfaat</div>
-                </div>
-                <div>
-                  <div className="text-3xl md:text-4xl font-bold text-blue-300 mb-1">500+</div>
-                  <div className="text-sm text-blue-200">Program Berjalan</div>
-                </div>
-                <div>
-                  <div className="text-3xl md:text-4xl font-bold text-amber-300 mb-1">A</div>
-                  <div className="text-sm text-blue-200">Akreditasi Kemenag</div>
-                </div>
-                <div>
-                  <div className="text-3xl md:text-4xl font-bold text-white mb-1">WTP</div>
-                  <div className="text-sm text-blue-200">Audit Keuangan KAP</div>
-                </div>
-              </div>
-            </div>
-            
-            <div className="lg:w-1/2 w-full">
-              <div className="bg-white/10 backdrop-blur-md rounded-2xl p-6 border border-white/10">
-                <h4 className="font-semibold text-lg mb-4 flex items-center gap-2">
-                  <BookOpen size={20} className="text-blue-300" /> Laporan Penyaluran Terbaru
-                </h4>
-                <div className="space-y-4">
-                  {[
-                    { id: 1, title: 'Bantuan Sembako Warga Terdampak Banjir Demak', date: '12 Apr 2026', rx: 500 },
-                    { id: 2, title: 'Beasiswa Pendidikan Santri Penghafal Quran', date: '10 Apr 2026', rx: 120 },
-                    { id: 3, title: 'Penyaluran Modal Usaha Bunda Yatim', date: '05 Apr 2026', rx: 35 }
-                  ].map((item) => (
-                    <div key={item.id} className="flex gap-4 p-3 bg-white/5 rounded-xl hover:bg-white/10 transition-colors cursor-pointer">
-                      <div className="w-12 h-12 bg-blue-800 rounded-lg flex items-center justify-center flex-shrink-0">
-                        <Share2 size={20} className="text-blue-300" />
-                      </div>
-                      <div>
-                        <h5 className="font-medium text-sm md:text-base line-clamp-1">{item.title}</h5>
-                        <p className="text-xs text-blue-200 mt-1">{item.date} • {item.rx} Penerima Manfaat</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                <button className="w-full mt-4 bg-white text-blue-900 font-semibold py-3 rounded-xl text-sm hover:bg-blue-50 transition-colors shadow-sm">
-                  Lihat Semua Laporan
-                </button>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* TESTIMONIALS & PARTNERS */}
-        <section className="py-8 border-t border-slate-200 mt-4">
-          <div className="text-center mb-10">
-            <h3 className="font-bold text-2xl text-slate-800 mb-3">Apa Kata Donatur</h3>
-            <p className="text-slate-500">Ribuan orang percaya menitipkan kebaikannya bersama kami.</p>
-          </div>
-          
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
-            {[
-              { id: 1, name: 'Budi Santoso', role: 'Pengusaha', quote: 'Sangat memudahkan untuk berdonasi. Laporannya jelas dan transparan. Insya Allah amanah.' },
-              { id: 2, name: 'Siti Aminah', role: 'Ibu Rumah Tangga', quote: 'Website-nya mudah dipakai, banyak pilihan program donasi. Semoga berkah untuk semua penerima.' },
-              { id: 3, name: 'Ahmad Rizal', role: 'Pegawai Swasta', quote: 'Fitur donasi rutinnya sangat membantu saya untuk konsisten bersedekah setiap bulan. Terima kasih!' }
-            ].map((testi) => (
-              <div key={testi.id} className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm relative">
-                <div className="text-blue-500 opacity-20 absolute top-4 left-4 text-6xl font-serif leading-none">"</div>
-                <p className="text-slate-600 text-sm md:text-base relative z-10 italic mb-6">"{testi.quote}"</p>
+            <div className="relative">
+              <div className="absolute -left-6 top-10 hidden rounded-3xl bg-white p-4 shadow-xl shadow-slate-200/70 lg:block">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center text-slate-500">
-                    <User size={20} />
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-[#0f766e]">
+                    <ShieldCheck className="h-6 w-6" />
                   </div>
                   <div>
-                    <h5 className="font-bold text-sm text-slate-800">{testi.name}</h5>
-                    <p className="text-xs text-slate-500">{testi.role}</p>
+                    <p className="text-sm font-semibold text-[#17324d]">Amanah Terverifikasi</p>
+                    <p className="text-sm text-slate-500">Transparan dan akuntabel</p>
                   </div>
                 </div>
               </div>
-            ))}
-          </div>
-          
-          <div className="text-center">
-            <p className="font-medium text-sm text-slate-400 mb-6 uppercase tracking-wider">Telah Dipercaya & Bekerjasama Dengan</p>
-            <div className="flex flex-wrap justify-center items-center gap-6 md:gap-12 opacity-60 grayscale hover:grayscale-0 transition-all duration-300">
-              {/* Using simple text placeholders for partner logos to maintain clean look */}
-              <div className="font-bold text-xl text-slate-800 font-serif">Bank Syariah Indonesia</div>
-              <div className="font-bold text-xl text-slate-800 font-serif">Baznas</div>
-              <div className="font-bold text-xl text-slate-800 font-serif">Kemenag RI</div>
-              <div className="font-bold text-xl text-slate-800 font-serif">Kitabisa</div>
-              <div className="font-bold text-xl text-slate-800 font-serif">Tokopedia</div>
+
+              <div className="overflow-hidden rounded-[2rem] bg-[#17324d] p-4 shadow-2xl shadow-slate-300/60">
+                <div className="rounded-[1.5rem] bg-white p-5">
+                  <div className="rounded-[1.25rem] bg-gradient-to-br from-[#0f766e] via-[#16918a] to-[#17324d] p-6 text-white">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-sm/none uppercase tracking-[0.22em] text-white/70">Laporan Amanah</p>
+                        <h2 className="mt-2 text-2xl font-bold">Distribusi Program 2026</h2>
+                      </div>
+                      <div className="rounded-2xl bg-white/15 px-3 py-2 text-sm font-semibold">Live</div>
+                    </div>
+
+                    <div className="mt-8 grid gap-4 sm:grid-cols-2">
+                      <div className="rounded-3xl bg-white/12 p-5 backdrop-blur">
+                        <p className="text-sm text-white/80">Donasi masuk bulan ini</p>
+                        <p className="mt-2 text-3xl font-bold">Rp 412 Jt</p>
+                        <div className="mt-4 h-2 rounded-full bg-white/15">
+                          <div className="h-2 w-[78%] rounded-full bg-amber-300" />
+                        </div>
+                      </div>
+                      <div className="rounded-3xl bg-white/12 p-5 backdrop-blur">
+                        <p className="text-sm text-white/80">Penerima manfaat</p>
+                        <p className="mt-2 text-3xl font-bold">864 Orang</p>
+                        <div className="mt-4 flex items-center gap-2 text-sm text-white/80">
+                          <CheckCircle2 className="h-4 w-4 text-emerald-300" />
+                          Tersalurkan tepat sasaran
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-4 grid gap-4 sm:grid-cols-3">
+                    {featuredPrograms.map((program) => {
+                      const Icon = program.icon;
+                      return (
+                        <div key={program.title} className="rounded-3xl bg-slate-50 p-4">
+                          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-50 text-[#0f766e]">
+                            <Icon className="h-5 w-5" />
+                          </div>
+                          <h3 className="mt-4 text-sm font-semibold text-[#17324d]">{program.title}</h3>
+                          <p className="mt-2 text-sm leading-6 text-slate-500">{program.description}</p>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
 
-      </main>
+        <section id="program" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+          <div className="mb-10 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-[0.24em] text-[#0f766e]">Program Unggulan</p>
+              <h2 className="mt-3 text-3xl font-bold text-[#17324d] sm:text-4xl">Program yang hadir untuk solusi nyata</h2>
+            </div>
+            <p className="max-w-2xl text-slate-600">
+              Kami merancang program berbasis kebutuhan agar setiap titipan kebaikan memberi dampak yang terukur dan berkelanjutan.
+            </p>
+          </div>
 
-      {/* FOOTER */}
-      <footer className="w-full bg-white border-t border-slate-200 mt-auto">
-        <div className="w-full max-w-[1440px] mx-auto px-4 md:px-8 py-12">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
+          <div className="grid gap-6 md:grid-cols-3">
+            {featuredPrograms.map((program) => {
+              const Icon = program.icon;
+              return (
+                <article key={program.title} className="rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-lg">
+                  <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#0f766e]/10 text-[#0f766e]">
+                    <Icon className="h-7 w-7" />
+                  </div>
+                  <h3 className="mt-5 text-xl font-semibold text-[#17324d]">{program.title}</h3>
+                  <p className="mt-3 text-sm leading-7 text-slate-600">{program.description}</p>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+
+        <section id="layanan" className="bg-white py-20">
+          <div className="mx-auto grid max-w-7xl gap-10 px-4 sm:px-6 lg:grid-cols-[0.95fr_1.05fr] lg:px-8">
             <div>
-              <div className="flex items-center gap-2 mb-6">
-                <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl flex items-center justify-center text-white font-bold text-xl shadow-sm">
-                  DH
-                </div>
-                <div>
-                  <h4 className="font-bold text-lg text-blue-900">LAZ Darul Hikam</h4>
-                  <p className="text-xs text-slate-500 font-medium">Lembaga Amil Zakat Nasional</p>
-                </div>
-              </div>
-              <p className="text-slate-500 text-sm leading-relaxed mb-6">
-                Platform donasi online terpercaya untuk menyalurkan Zakat, Infaq, Sedekah, dan Wakaf dengan mudah, transparan, dan berdampak.
+              <p className="text-sm font-semibold uppercase tracking-[0.24em] text-[#0f766e]">Mengapa Kami</p>
+              <h2 className="mt-3 text-3xl font-bold text-[#17324d] sm:text-4xl">Pendampingan amanah dari donasi hingga laporan</h2>
+              <p className="mt-5 max-w-xl text-slate-600">
+                Dari penghimpunan, verifikasi mustahik, hingga distribusi dan pelaporan, seluruh proses dilakukan dengan prinsip transparan, profesional, dan berkelanjutan.
               </p>
-              <div className="flex gap-4">
-                {/* Social placeholders */}
-                <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 hover:bg-blue-100 hover:text-blue-600 transition-colors cursor-pointer"><Heart size={18}/></div>
-                <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 hover:bg-blue-100 hover:text-blue-600 transition-colors cursor-pointer"><Share2 size={18}/></div>
-                <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 hover:bg-blue-100 hover:text-blue-600 transition-colors cursor-pointer"><Info size={18}/></div>
+
+              <div className="mt-8 space-y-4">
+                {[
+                  'Proses pengelolaan yang transparan',
+                  'Relawan dan mitra yang aktif di lapangan',
+                  'Laporan program yang mudah diakses',
+                ].map((item) => (
+                  <div key={item} className="flex items-start gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4">
+                    <CheckCircle2 className="mt-0.5 h-5 w-5 text-[#0f766e]" />
+                    <p className="text-sm leading-7 text-slate-700">{item}</p>
+                  </div>
+                ))}
               </div>
             </div>
-            
-            <div>
-              <h5 className="font-bold text-slate-800 mb-4">Program</h5>
-              <ul className="space-y-3 text-sm text-slate-500">
-                <li><a href="#" className="hover:text-blue-600 transition-colors">Zakat Fitrah & Maal</a></li>
-                <li><a href="#" className="hover:text-blue-600 transition-colors">Infaq Pendidikan</a></li>
-                <li><a href="#" className="hover:text-blue-600 transition-colors">Sedekah Kemanusiaan</a></li>
-                <li><a href="#" className="hover:text-blue-600 transition-colors">Wakaf Pembangunan Masjid</a></li>
-                <li><a href="#" className="hover:text-blue-600 transition-colors">Qurban</a></li>
-              </ul>
-            </div>
-            
-            <div>
-              <h5 className="font-bold text-slate-800 mb-4">Tentang Kami</h5>
-              <ul className="space-y-3 text-sm text-slate-500">
-                <li><a href="#" className="hover:text-blue-600 transition-colors">Profil LAZ</a></li>
-                <li><a href="#" className="hover:text-blue-600 transition-colors">Legalitas & Akreditasi</a></li>
-                <li><a href="#" className="hover:text-blue-600 transition-colors">Laporan Keuangan</a></li>
-                <li><a href="#" className="hover:text-blue-600 transition-colors">Karir & Relawan</a></li>
-                <li><a href="#" className="hover:text-blue-600 transition-colors">Blog & Berita</a></li>
-              </ul>
-            </div>
-            
-            <div>
-              <h5 className="font-bold text-slate-800 mb-4">Hubungi Kami</h5>
-              <ul className="space-y-3 text-sm text-slate-500">
-                <li className="flex items-start gap-3">
-                  <MapPin size={18} className="text-slate-400 mt-0.5 flex-shrink-0" />
-                  <span>Jl. Trunojoyo No. 123, Bandung, Jawa Barat 40115</span>
-                </li>
-                <li className="flex items-center gap-3">
-                  <Info size={18} className="text-slate-400 flex-shrink-0" />
-                  <span>support@darulhikam.org</span>
-                </li>
-                <li className="flex items-center gap-3">
-                  <Search size={18} className="text-slate-400 flex-shrink-0" />
-                  <span>0811-2222-3333 (WA Center)</span>
-                </li>
-              </ul>
+
+            <div className="grid gap-4 sm:grid-cols-2">
+              {stories.map((story, index) => (
+                <article key={story.title} className={`rounded-[2rem] p-6 shadow-sm ${index === 0 ? 'bg-[#17324d] text-white sm:mt-10' : 'bg-[#f7f6f1] text-[#17324d]'}`}>
+                  <p className={`text-sm font-semibold uppercase tracking-[0.2em] ${index === 0 ? 'text-white/70' : 'text-[#0f766e]'}`}>Cerita Dampak</p>
+                  <h3 className="mt-4 text-xl font-semibold">{story.title}</h3>
+                  <p className={`mt-3 text-sm leading-7 ${index === 0 ? 'text-white/80' : 'text-slate-600'}`}>{story.excerpt}</p>
+                </article>
+              ))}
             </div>
           </div>
-          
-          <div className="pt-8 border-t border-slate-200 flex flex-col md:flex-row items-center justify-between gap-4">
-            <p className="text-sm text-slate-500 text-center md:text-left">
-              &copy; {new Date().getFullYear()} LAZ Darul Hikam. All rights reserved.
-            </p>
-            <div className="flex gap-4 text-sm text-slate-500">
-              <a href="#" className="hover:text-slate-800">Syarat & Ketentuan</a>
-              <a href="#" className="hover:text-slate-800">Kebijakan Privasi</a>
+        </section>
+
+        <section id="berita" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8">
+          <div className="rounded-[2rem] bg-[#0f766e] px-6 py-10 text-white shadow-xl shadow-emerald-900/20 sm:px-10">
+            <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-center">
+              <div>
+                <p className="text-sm font-semibold uppercase tracking-[0.24em] text-white/70">Update Kegiatan</p>
+                <h2 className="mt-3 text-3xl font-bold sm:text-4xl">Ikuti perkembangan program dan kegiatan sosial kami</h2>
+                <p className="mt-4 max-w-2xl text-white/80">
+                  Kami rutin membagikan informasi program, penyaluran, serta peluang kolaborasi kebaikan untuk masyarakat luas.
+                </p>
+              </div>
+              <a href="#donasi" className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 py-3.5 text-sm font-semibold text-[#0f766e] transition hover:bg-emerald-50">
+                Jadilah Mitra Kebaikan
+                <ArrowRight className="h-4 w-4" />
+              </a>
             </div>
+          </div>
+        </section>
+
+        <section id="donasi" className="mx-auto max-w-7xl px-4 pb-20 sm:px-6 lg:px-8">
+          <div className="grid gap-6 rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm lg:grid-cols-[1.1fr_0.9fr] lg:p-10">
+            <div>
+              <p className="text-sm font-semibold uppercase tracking-[0.24em] text-[#0f766e]">Ayo Berdonasi</p>
+              <h2 className="mt-3 text-3xl font-bold text-[#17324d] sm:text-4xl">Setiap rupiah Anda menjadi harapan bagi banyak keluarga</h2>
+              <p className="mt-4 max-w-2xl text-slate-600">
+                Salurkan zakat, infak, dan sedekah melalui LAZ Darul Hikam untuk memperkuat program-program yang berdampak langsung.
+              </p>
+
+              <div className="mt-8 grid gap-3 sm:grid-cols-2">
+                {[
+                  'Zakat maal dan zakat penghasilan',
+                  'Infak pendidikan dan kesehatan',
+                  'Sedekah rutin untuk program berkelanjutan',
+                  'Kolaborasi program kemanusiaan',
+                ].map((item) => (
+                  <div key={item} className="flex items-center gap-3 rounded-2xl bg-slate-50 p-4">
+                    <CheckCircle2 className="h-5 w-5 text-[#0f766e]" />
+                    <p className="text-sm text-slate-700">{item}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="rounded-[2rem] bg-slate-900 p-6 text-white">
+              <div className="flex items-center gap-3">
+                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10">
+                  <Mail className="h-5 w-5" />
+                </div>
+                <div>
+                  <p className="text-sm font-semibold">Hubungi Kami</p>
+                  <p className="text-sm text-white/70">Siap membantu Anda menyalurkan kebaikan</p>
+                </div>
+              </div>
+
+              <div className="mt-8 space-y-4 text-sm text-white/80">
+                <div className="flex items-center gap-3">
+                  <Phone className="h-4 w-4" />
+                  <span>+62 812 3456 7890</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <MapPin className="h-4 w-4" />
+                  <span>Bandung, Jawa Barat</span>
+                </div>
+                <div className="flex items-center gap-3">
+                  <Instagram className="h-4 w-4" />
+                  <span>@lazdarulhikam</span>
+                </div>
+              </div>
+
+              <a href="mailto:info@lazdarulhikam.id" className="mt-8 inline-flex w-full items-center justify-center gap-2 rounded-full bg-[#0f766e] px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-[#0b5d56]">
+                Kirim Pesan
+                <ArrowRight className="h-4 w-4" />
+              </a>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-t border-slate-200 bg-white">
+        <div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-8 sm:px-6 lg:flex-row lg:items-center lg:justify-between lg:px-8">
+          <div>
+            <p className="text-sm font-semibold text-[#17324d]">LAZ Darul Hikam</p>
+            <p className="mt-1 text-sm text-slate-500">Menebar manfaat, menumbuhkan keberkahan.</p>
+          </div>
+          <div className="flex flex-wrap items-center gap-5 text-sm text-slate-500">
+            <span className="inline-flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-[#0f766e]" />Amanah</span>
+            <span className="inline-flex items-center gap-2"><Users className="h-4 w-4 text-[#0f766e]" />Berdaya</span>
+            <span className="inline-flex items-center gap-2"><HeartHandshake className="h-4 w-4 text-[#0f766e]" />Berkelanjutan</span>
           </div>
         </div>
       </footer>
     </div>
   );
 }
+
+export default App;
